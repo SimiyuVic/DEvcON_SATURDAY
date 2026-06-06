@@ -20,12 +20,38 @@ import EditBlog from "./components/AdminComponents/ManageBlogs/ManageBlogs"
 import UpdateBlog from "./components/AdminComponents/ManageBlogs/Update/UpdateBlog"
 import ManageAccount from "./components/Profile/ManageAccount"
 import Help from "./components/Profile/Help"
+import { ToastContainer } from "react-toastify"
+import { useDispatch, useSelector } from "react-redux"
+import axios from "axios"
+import { useEffect } from "react"
+import { authActions } from "./store/auth.js";
 
 
 function App() {
 
+  const dispatch = useDispatch();
+
+  const backendUrl = useSelector((state)=>state.prod.link);
+
+  //fetch the cookie
+  useEffect(()=>{
+    const fetch = async()=>{
+      const res = await axios.get(`${backendUrl}/api/auth/check-cookie`, {
+        withCredentials: true
+      });
+      //console.log(res.data.message)
+      if(res.data.message === true)
+      {
+        //persist the login
+        dispatch(authActions.login());
+      }
+    }
+    fetch();
+  },[]);
+
   return (
     <div>
+      <ToastContainer />
       <Routes>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />

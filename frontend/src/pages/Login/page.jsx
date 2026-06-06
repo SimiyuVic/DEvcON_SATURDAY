@@ -1,9 +1,20 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { useSelector, useDispatch } from "react-redux";
+import { authActions } from "../../store/auth.js"; 
 
 const Login = () => {
+
+    const backendURL = useSelector((state)=>state.prod.link);
+    //console.log(backendURL);
+
+    const dispatch = useDispatch();
+
+    const redirect = useNavigate();
+    
     const [Inputs, setInputs] =useState({
-            userName: "",
             userEmail: "",
             userPassword: "",
         });
@@ -12,6 +23,44 @@ const Login = () => {
             const {name,value} = e.target;
             setInputs({...Inputs, [name]: value});
         }
+    const handleUserLogin = async(e)=>{
+        e.preventDefault();
+        try 
+        {
+            const res = await axios.post(`${backendURL}/api/auth/login`,
+                Inputs,{
+                    withCredentials: true
+                }
+             );
+             //console.log(res);
+            dispatch(authActions.login()); //tell our application that the user has logged in
+
+            redirect("/profile");
+            
+            if(res.data.success)
+            {
+                toast.success(res.data.message)
+            }
+        } 
+        catch (error) 
+        {
+            //console.error(error);
+            if (error.response && error.response.data) {
+                if (error.response.data.success === false) {
+                    toast.error(error.response.data.message);
+                }
+                
+            } else {
+                toast.error("Server is unreachable. Please try again later!");
+            }
+        }
+        finally{
+            setInputs({
+                userEmail: "",
+                userPassword: ""
+            });
+        }
+    }
     return (
         <div className="container py-5">
             <div className="row justify-content-center align-items-center min-vh-100">
@@ -26,30 +75,30 @@ const Login = () => {
                                    Login to Continue!
                                 </p>
                             </div>
-                            <form>
-                                <div class="form-floating mb-3">
+                            <form onSubmit={handleUserLogin}>
+                                <div className="form-floating mb-3">
                                     <input 
                                         type="email" 
                                         value={Inputs.userEmail}
                                         name="userEmail"
-                                        class="form-control" 
+                                        className="form-control" 
                                         id="floatingInput" 
                                         placeholder="Enter Your Email" 
                                         onChange={change}
                                         />
-                                    <label for="floatingInput">Enter Your Email</label>
+                                    <label htmlFor="floatingInput">Enter Your Email</label>
                                 </div>
-                                <div class="form-floating mb-3">
+                                <div className="form-floating mb-3">
                                     <input 
                                         type="password" 
                                         value={Inputs.userPassword}
                                         name="userPassword"
-                                        class="form-control" 
+                                        className="form-control" 
                                         id="floatingInput" 
                                         placeholder="Enter Your Password" 
                                         onChange={change}
                                         />
-                                    <label for="floatingInput">Enter Password</label>
+                                    <label htmlFor="floatingInput">Enter Password</label>
                                 </div>
                                 <button
                                     type="submit"

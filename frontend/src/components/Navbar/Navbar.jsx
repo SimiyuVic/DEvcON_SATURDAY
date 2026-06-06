@@ -1,6 +1,9 @@
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 const Navbar = () => {
+
+    const LoggedIn = useSelector((state)=>state.auth.isLoggedIn)
     return (
         <div>
             <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
@@ -39,6 +42,7 @@ const Navbar = () => {
                                 </Link>
                             </li>
 
+                            {LoggedIn && 
                             <li className="nav-item">
                                 <Link 
                                     className="nav-link nav-hover active"
@@ -47,7 +51,11 @@ const Navbar = () => {
                                     Profile
                                 </Link>
                             </li>
-                            <li className="nav-item">
+                            }
+
+                            {!LoggedIn &&
+                                <>
+                                <li className="nav-item">
                                 <Link
                                 className="btn btn-outline-info px-4 py-2 fw-semibold login-btn"
                                 to="/login"
@@ -63,6 +71,8 @@ const Navbar = () => {
                                     Sign-Up
                                 </Link>
                             </li>
+                            </>
+                            }
 
                         </ul>
                     </div>

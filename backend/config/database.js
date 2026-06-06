@@ -10,5 +10,5 @@ export const connectDB = async()=>{
     {
         console.log(error);
         console.log("Failed to Connect to MongoDB!")
-    }
+    } 
 }

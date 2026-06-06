@@ -1,7 +1,10 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaUserGear } from "react-icons/fa6";
 import { FiHelpCircle } from "react-icons/fi";
-
+import axios from "axios";
+import { useSelector, useDispatch } from "react-redux";
+import {toast} from "react-toastify"
+import { authActions } from "../../store/auth";
 
 import {
   FaHome,
@@ -41,6 +44,33 @@ const SideBar = () => {
       icon: <FiHelpCircle />,
     },
   ];
+
+  const dispatch = useDispatch();
+
+  const redirect = useNavigate();
+
+  const backendUrl = useSelector((state)=>state.prod.link);
+
+  const handleLogout = async()=>{
+    try {
+      const res = await axios.post(`${backendUrl}/api/auth/logout`,
+        {},
+        {
+          withCredentials: true
+        });
+        if(res.data.success)
+        {
+          toast.success(res.data.message);
+        }
+
+        dispatch(authActions.logout());
+
+        redirect("/");
+
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   return (
     <div
@@ -105,6 +135,7 @@ const SideBar = () => {
       </div>
       <button
         className="btn btn-outline-danger d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold"
+        onClick={handleLogout}
       >
         <FaSignOutAlt />
         Logout
